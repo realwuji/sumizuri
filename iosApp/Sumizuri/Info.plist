@@ -76,6 +76,9 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<!-- Sync with nearby devices finds and talks to them on the home network. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Sumizuri finds your other devices on this network to sync with them.</string>
 	<!-- The lock of the app asks for Face ID. -->
 	<key>NSFaceIDUsageDescription</key>
 	<string>Sumizuri uses Face ID to open the app lock.</string>

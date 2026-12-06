@@ -23,6 +23,8 @@ data class NearbyBeacon(
     val type: DeviceType,
     val port: Int,
     val open: Boolean,
+    // Asks to be answered directly, from a device that may not hear what is sent to everyone.
+    val reply: Boolean = false,
 )
 
 internal const val BeaconApp = "sumizuri"

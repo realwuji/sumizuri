@@ -29,6 +29,9 @@ interface NearbyNet {
     // The beacons other devices send, as they come.
     val heard: Flow<HeardBeacon>
 
+    // Whether the others are asked to answer each beacon directly, for a device that may not hear what is sent to everyone.
+    val wantsReplies: Boolean get() = false
+
     // Waits for the next device that connects.
     suspend fun accept(): NearbyPipe
 

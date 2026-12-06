@@ -149,20 +149,20 @@ class NearbyHub(
 
     private suspend fun beacons(net: NearbyNet) {
         while (true) {
-            runCatching { net.announce(beacon(net), knownHosts()) }
+            runCatching { net.announce(beacon(net, net.wantsReplies), knownHosts()) }
             val open = pageOpen
             // A page that opens or closes sends a beacon at once, so the other devices see the change.
             withTimeoutOrNull(if (open) OpenBeaconMs else QuietBeaconMs) { pages.first { (it > 0) != open } }
         }
     }
 
-    private fun beacon(net: NearbyNet): ByteArray {
+    private fun beacon(net: NearbyNet, ask: Boolean = false): ByteArray {
         val me = self()
         val port = net.address.substringAfter(':').toInt()
         return NearbyJson
             .encodeToString(
                 NearbyBeacon.serializer(),
-                NearbyBeacon(id = me.id, name = me.name, type = me.type, port = port, open = pageOpen),
+                NearbyBeacon(id = me.id, name = me.name, type = me.type, port = port, open = pageOpen, reply = ask),
             ).encodeToByteArray()
     }
 
@@ -191,8 +191,10 @@ class NearbyHub(
                 beacon.id,
             ) { it.copy(address = address, name = if (it.renamed) it.name else beacon.name.take(64)) }
         }
-        // A device heard for the first time gets a beacon straight back, so it sees this one at once, and a paired one syncs.
-        if (was == null || was.open != beacon.open) runCatching { net.announce(beacon(net), listOf(heard.host)) }
+        // A device heard for the first time, or one that asks, gets a beacon straight back, which itself asks for none, and a paired one syncs.
+        if (was == null || was.open != beacon.open || beacon.reply) {
+            runCatching { net.announce(beacon(net), listOf(heard.host)) }
+        }
         if (was == null && paired != null) autoSync(beacon.id, fresh = true)
     }
 
